@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KK Investment - Fundamentos de Opciones y La Rueda</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: linear-gradient(135deg, #0a0f1a 0%, #0f172a 50%, #0a0f1a 100%);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color: #e2e8f0;
+  min-height: 100vh;
+  padding: 1rem;
+}
+.kk-brand { text-align: center; padding: 1.5rem 0 0.5rem; }
+.kk-brand h1 {
+  font-size: 1.8rem; font-weight: 800;
+  background: linear-gradient(90deg, #0ea5e9, #8b5cf6, #f59e0b);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  letter-spacing: -0.02em;
+}
+.kk-brand p { color: #64748b; font-size: 0.85rem; margin-top: 0.25rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.slide-container {
+  max-width: 1100px; margin: 0 auto;
+  background: rgba(15, 23, 42, 0.95);
+  border-radius: 24px; border: 1px solid rgba(56, 189, 248, 0.15);
+  box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5), 0 0 40px rgba(56,189,248,0.05);
+  overflow: hidden; position: relative;
+}
+.slide-container::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+  background: linear-gradient(90deg, #0ea5e9, #8b5cf6, #f59e0b, #10b981, #0ea5e9);
+  background-size: 200% 100%; animation: shimmer 3s linear infinite;
+}
+@keyframes shimmer { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+.slide-header {
+  padding: 2rem 2.5rem;
+  background: linear-gradient(180deg, rgba(30,41,59,0.8) 0%, rgba(15,23,42,0.4) 100%);
+  border-bottom: 1px solid rgba(56,189,248,0.1);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.slide-number {
+  background: linear-gradient(135deg, #0ea5e9, #8b5cf6); color: white;
+  width: 44px; height: 44px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 1.1rem;
+  box-shadow: 0 4px 15px rgba(14,165,233,0.3);
+}
+.slide-title {
+  font-size: 1.75rem; font-weight: 700;
+  background: linear-gradient(90deg, #e2e8f0, #94a3b8);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  margin: 0;
+}
+.slide-subtitle { color: #64748b; font-size: 0.95rem; margin-top: 0.25rem; }
+.slide-body { padding: 2.5rem; }
+.content-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem; }
+.content-card {
+  background: linear-gradient(145deg, rgba(30,41,59,0.6), rgba(15,23,42,0.4));
+  border: 1px solid rgba(56,189,248,0.1); border-radius: 16px; padding: 1.5rem;
+  transition: all 0.3s ease;
+}
+.content-card:hover {
+  border-color: rgba(56,189,248,0.25); transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+.card-icon {
+  width: 48px; height: 48px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem; margin-bottom: 1rem;
+}
+.icon-buy { background: linear-gradient(135deg, #10b981, #059669); }
+.icon-sell { background: linear-gradient(135deg, #f59e0b, #d97706); }
+.icon-put { background: linear-gradient(135deg, #ef4444, #dc2626); }
+.icon-call { background: linear-gradient(135deg, #0ea5e9, #0284c7); }
+.icon-cycle { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
+.icon-money { background: linear-gradient(135deg, #10b981, #059669); }
+.card-title { font-size: 1.1rem; font-weight: 600; color: #f1f5f9; margin-bottom: 0.5rem; }
+.card-text { font-size: 0.9rem; color: #94a3b8; line-height: 1.6; }
+.highlight-box {
+  background: linear-gradient(135deg, rgba(14,165,233,0.1), rgba(139,92,246,0.1));
+  border: 1px solid rgba(14,165,233,0.2); border-radius: 16px;
+  padding: 1.5rem; margin: 1.5rem 0;
+}
+.highlight-title { color: #38bdf8; font-weight: 600; font-size: 1rem; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem; }
+.definition-box { background: rgba(30,41,59,0.5); border-left: 4px solid #0ea5e9; border-radius: 0 12px 12px 0; padding: 1.25rem 1.5rem; margin: 1rem 0; }
+.definition-text { color: #cbd5e1; font-size: 0.95rem; line-height: 1.7; }
+.key-term { color: #38bdf8; font-weight: 600; }
+.wheel-diagram { display: flex; flex-direction: column; align-items: center; gap: 0; margin: 2rem 0; }
+.wheel-step { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.5rem; border-radius: 14px; width: 100%; max-width: 500px; position: relative; }
+.wheel-step-1 { background: linear-gradient(135deg, rgba(239,68,68,0.15), rgba(220,38,38,0.1)); border: 1px solid rgba(239,68,68,0.2); }
+.wheel-step-2 { background: linear-gradient(135deg, rgba(245,158,11,0.15), rgba(217,119,6,0.1)); border: 1px solid rgba(245,158,11,0.2); }
+.wheel-step-3 { background: linear-gradient(135deg, rgba(14,165,233,0.15), rgba(2,132,199,0.1)); border: 1px solid rgba(14,165,233,0.2); }
+.wheel-step-4 { background: linear-gradient(135deg, rgba(16,185,129,0.15), rgba(5,150,105,0.1)); border: 1px solid rgba(16,185,129,0.2); }
+.step-number { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem; color: white; flex-shrink: 0; }
+.step-1-num { background: #ef4444; } .step-2-num { background: #f59e0b; } .step-3-num { background: #0ea5e9; } .step-4-num { background: #10b981; }
+.step-content { flex: 1; }
+.step-title { font-weight: 600; color: #f1f5f9; font-size: 0.95rem; }
+.step-desc { color: #94a3b8; font-size: 0.85rem; margin-top: 0.2rem; }
+.arrow-down { width: 2px; height: 24px; background: linear-gradient(180deg, #64748b, #475569); position: relative; }
+.arrow-down::after { content: ''; position: absolute; bottom: -6px; left: -4px; width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 6px solid #475569; }
+.cycle-arrow { display: flex; align-items: center; justify-content: center; margin-top: 1rem; color: #8b5cf6; font-weight: 600; font-size: 0.9rem; gap: 0.5rem; }
+.example-table { width: 100%; border-collapse: separate; border-spacing: 0; margin: 1.5rem 0; border-radius: 12px; overflow: hidden; }
+.example-table th { background: linear-gradient(135deg, #1e293b, #0f172a); color: #94a3b8; font-weight: 600; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; padding: 1rem; text-align: left; border-bottom: 1px solid rgba(56,189,248,0.1); }
+.example-table td { padding: 1rem; border-bottom: 1px solid rgba(56,189,248,0.05); color: #cbd5e1; font-size: 0.9rem; }
+.example-table tr:last-child td { border-bottom: none; }
+.example-table tr:nth-child(even) { background: rgba(30,41,59,0.3); }
+.profit-highlight { color: #10b981; font-weight: 700; }
+.loss-highlight { color: #ef4444; font-weight: 700; }
+.nav-tabs { display: flex; gap: 0.5rem; margin-bottom: 2rem; padding: 0 2.5rem; padding-top: 1.5rem; border-bottom: 1px solid rgba(56,189,248,0.1); overflow-x: auto; }
+.nav-tab { padding: 0.75rem 1.25rem; border-radius: 10px 10px 0 0; cursor: pointer; font-weight: 500; font-size: 0.9rem; color: #64748b; transition: all 0.3s ease; border: none; background: transparent; white-space: nowrap; border-bottom: 3px solid transparent; }
+.nav-tab:hover { color: #94a3b8; background: rgba(30,41,59,0.5); }
+.nav-tab.active { color: #38bdf8; background: linear-gradient(180deg, rgba(14,165,233,0.1), transparent); border-bottom: 3px solid #0ea5e9; }
+.slide-content { display: none; }
+.slide-content.active { display: block; animation: fadeIn 0.4s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.cover-slide { text-align: center; padding: 4rem 2rem; min-height: 500px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+.cover-icon { font-size: 4rem; margin-bottom: 1.5rem; animation: float 3s ease-in-out infinite; }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+.cover-title { font-size: 2.5rem; font-weight: 800; background: linear-gradient(90deg, #38bdf8, #8b5cf6, #f59e0b); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 1rem; line-height: 1.2; }
+.cover-subtitle { font-size: 1.2rem; color: #94a3b8; max-width: 600px; line-height: 1.6; }
+.cover-meta { margin-top: 2rem; display: flex; gap: 2rem; color: #64748b; font-size: 0.9rem; }
+.cover-meta span { display: flex; align-items: center; gap: 0.5rem; }
+.two-faces { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 1.5rem 0; }
+.face-card { padding: 1.5rem; border-radius: 16px; position: relative; overflow: hidden; }
+.face-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+.face-buyer { background: linear-gradient(145deg, rgba(16,185,129,0.1), rgba(5,150,105,0.05)); border: 1px solid rgba(16,185,129,0.2); }
+.face-buyer::before { background: linear-gradient(90deg, #10b981, #059669); }
+.face-seller { background: linear-gradient(145deg, rgba(245,158,11,0.1), rgba(217,119,6,0.05)); border: 1px solid rgba(245,158,11,0.2); }
+.face-seller::before { background: linear-gradient(90deg, #f59e0b, #d97706); }
+.face-title { font-weight: 700; font-size: 1.1rem; margin-bottom: 0.5rem; }
+.face-buyer .face-title { color: #34d399; } .face-seller .face-title { color: #fbbf24; }
+.face-desc { color: #94a3b8; font-size: 0.9rem; line-height: 1.6; }
+.face-badge { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600; margin-top: 0.75rem; }
+.badge-long { background: rgba(16,185,129,0.2); color: #34d399; }
+.badge-short { background: rgba(245,158,11,0.2); color: #fbbf24; }
+.info-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 1.5rem 0; }
+.info-item { text-align: center; padding: 1rem; background: rgba(30,41,59,0.4); border-radius: 12px; border: 1px solid rgba(56,189,248,0.08); }
+.info-label { font-size: 0.75rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+.info-value { font-size: 1.1rem; font-weight: 700; color: #e2e8f0; }
+.info-value.green { color: #34d399; } .info-value.blue { color: #38bdf8; } .info-value.orange { color: #fbbf24; }
+.tos-box { background: linear-gradient(145deg, #1a1a2e, #16213e); border: 1px solid rgba(56,189,248,0.2); border-radius: 12px; padding: 1.25rem; margin: 1rem 0; }
+.tos-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid rgba(56,189,248,0.1); }
+.tos-ticker { font-size: 1.3rem; font-weight: 800; color: #e2e8f0; }
+.tos-price { font-size: 1.1rem; font-weight: 700; }
+.tos-price.up { color: #34d399; } .tos-price.down { color: #f87171; }
+.tos-iv { background: rgba(239,68,68,0.15); color: #f87171; padding: 0.25rem 0.75rem; border-radius: 6px; font-size: 0.8rem; font-weight: 600; }
+.tos-row { display: grid; grid-template-columns: 1fr 1fr 1fr 80px 1fr 1fr 1fr; gap: 0.5rem; padding: 0.6rem 0; border-bottom: 1px solid rgba(56,189,248,0.05); font-size: 0.85rem; align-items: center; }
+.tos-row:last-child { border-bottom: none; }
+.tos-row.header { font-size: 0.7rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.4rem 0; }
+.tos-cell { text-align: center; } .tos-cell.left { text-align: left; } .tos-cell.right { text-align: right; }
+.tos-strike { background: linear-gradient(135deg, #1e293b, #0f172a); border-radius: 8px; padding: 0.4rem 0.6rem; font-weight: 700; color: #e2e8f0; text-align: center; border: 1px solid rgba(56,189,248,0.15); }
+.tos-strike.highlight { border: 2px solid #f59e0b; box-shadow: 0 0 10px rgba(245,158,11,0.2); }
+.tos-delta { font-family: 'SF Mono', monospace; font-weight: 600; }
+.tos-delta.put { color: #f87171; } .tos-delta.call { color: #34d399; }
+.tos-highlight-box { background: linear-gradient(135deg, rgba(245,158,11,0.15), rgba(217,119,6,0.1)); border: 2px solid rgba(245,158,11,0.3); border-radius: 12px; padding: 1rem 1.25rem; margin: 0.75rem 0; }
+.tos-highlight-title { color: #fbbf24; font-weight: 700; font-size: 0.9rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
+.tos-highlight-text { color: #94a3b8; font-size: 0.85rem; line-height: 1.6; }
+.tos-premium { color: #34d399; font-weight: 700; font-size: 1rem; }
+@media (max-width: 768px) {
+  .content-grid { grid-template-columns: 1fr; } .two-faces { grid-template-columns: 1fr; } .info-grid { grid-template-columns: 1fr; }
+  .cover-title { font-size: 1.75rem; } .slide-title { font-size: 1.3rem; }
+  .tos-row { grid-template-columns: 1fr 1fr 60px 1fr 1fr; font-size: 0.75rem; } .tos-row.header { display: none; }
+}
+.print-btn {
+  position: fixed; bottom: 2rem; right: 2rem;
+  background: linear-gradient(135deg, #0ea5e9, #8b5cf6); color: white;
+  border: none; padding: 1rem 1.5rem; border-radius: 50px;
+  font-weight: 600; font-size: 0.95rem; cursor: pointer;
+  box-shadow: 0 10px 30px rgba(14,165,233,0.4); transition: all 0.3s ease; z-index: 1000;
+}
+.print-btn:hover { transform: translateY(-2px); box-shadow: 0 15px 40px rgba(14,165,233,0.5); }
+@media print {
+  .nav-tabs, .print-btn { display: none !important; }
+  .slide-content { display: block !important; page-break-after: always; }
+  body { background: #0f172a; padding: 0; }
+}
+</style>
+</head>
+<body>
+
+<div class="kk-brand">
+  <h1>KK Investment</h1>
+  <p>Educacion Financiera para Traders</p>
+</div>
+
+<button class="print-btn" onclick="window.print()">Guardar como PDF</button>
+
+<div class="nav-tabs">
+  <button class="nav-tab active" onclick="showSlide(0)">Portada</button>
+  <button class="nav-tab" onclick="showSlide(1)">Que es una Opcion?</button>
+  <button class="nav-tab" onclick="showSlide(2)">La Estrategia de La Rueda</button>
+  <button class="nav-tab" onclick="showSlide(3)">Ejemplo: IREN en TOS</button>
+  <button class="nav-tab" onclick="showSlide(4)">Riesgos y Consejos</button>
+</div>
+
+<div class="slide-container">
+
+  <!-- SLIDE 0: PORTADA -->
+  <div class="slide-content active" id="slide-0">
+    <div class="cover-slide">
+      <div style="margin-bottom: 1rem;">
+        <span style="background: linear-gradient(135deg, #0ea5e9, #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-size: 1rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase;">KK Investment</span>
+      </div>
+      <div class="cover-icon">📊🎯💰</div>
+      <h1 class="cover-title">Dominando el Mercado de Opciones</h1>
+      <h2 style="font-size: 1.5rem; color: #38bdf8; margin-bottom: 1rem; font-weight: 600;">Estructura y la Estrategia de "La Rueda" (The Wheel)</h2>
+      <p class="cover-subtitle">Guia visual paso a paso para traders que buscan generar ingresos consistentes a traves de la venta de primas de opciones</p>
+      <div class="cover-meta">
+        <span>📅 Julio 2026</span>
+        <span>⏱️ 5 Diapositivas</span>
+        <span>📈 Nivel: Principiante a Intermedio</span>
+      </div>
+      <div style="margin-top: 2rem; display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;">
+        <span style="background: rgba(14,165,233,0.15); color: #38bdf8; padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.85rem; border: 1px solid rgba(14,165,233,0.2);">Cash-Secured Puts</span>
+        <span style="background: rgba(139,92,246,0.15); color: #a78bfa; padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.85rem; border: 1px solid rgba(139,92,246,0.2);">Covered Calls</span>
+        <span style="background: rgba(16,185,129,0.15); color: #34d399; padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.85rem; border: 1px solid rgba(16,185,129,0.2);">Ingresos Pasivos</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 1: QUE ES UNA OPCION -->
+  <div class="slide-content" id="slide-1">
+    <div class="slide-header">
+      <div>
+        <h2 class="slide-title">Que es un Contrato de Opcion?</h2>
+        <p class="slide-subtitle">Fundamentos esenciales antes de operar en ThinkorSwim</p>
+      </div>
+      <div class="slide-number">01</div>
+    </div>
+    <div class="slide-body">
+      <div class="definition-box">
+        <p class="definition-text">
+          Un <span class="key-term">contrato de opcion</span> es un acuerdo legal que otorga al <strong>comprador</strong> el <span style="color: #38bdf8; font-weight: 600;">derecho, pero no la obligacion</span>, de comprar o vender <span class="key-term">100 acciones</span> de un activo subyacente a un <span class="key-term">precio fijo (Strike Price)</span> antes o en una <span class="key-term">fecha de vencimiento (Expiration Date)</span>.
+        </p>
+      </div>
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="info-label">Multiplicador</div>
+          <div class="info-value blue">100 acciones</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Strike Price</div>
+          <div class="info-value orange">Precio fijo</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Vencimiento</div>
+          <div class="info-value green">Fecha limite</div>
+        </div>
+      </div>
+      <h3 style="color: #e2e8f0; margin: 2rem 0 1rem; font-size: 1.2rem;">Las 2 Caras de la Moneda</h3>
+      <div class="two-faces">
+        <div class="face-card face-buyer">
+          <div style="font-size: 2rem; margin-bottom: 0.5rem;">🛡️</div>
+          <div class="face-title">Comprador (Long)</div>
+          <div class="face-desc">Paga una <strong>prima (Premium)</strong> para adquirir un derecho y <strong>controlar el riesgo</strong>. Su perdida maxima es la prima pagada.</div>
+          <span class="face-badge badge-long">Derecho - Sin obligacion</span>
+        </div>
+        <div class="face-card face-seller">
+          <div style="font-size: 2rem; margin-bottom: 0.5rem;">💼</div>
+          <div class="face-title">Vendedor (Short)</div>
+          <div class="face-desc"><strong>Recibe la prima en efectivo</strong>, pero asume la <strong>obligacion</strong> si el comprador ejerce su derecho. Asume mayor riesgo a cambio de ingresos.</div>
+          <span class="face-badge badge-short">Obligacion - Recibe prima</span>
+        </div>
+      </div>
+      <div class="content-grid" style="margin-top: 1.5rem;">
+        <div class="content-card">
+          <div class="card-icon icon-put">📉</div>
+          <div class="card-title">Put Option (Venta)</div>
+          <div class="card-text">Derecho a <strong>vender</strong> 100 acciones a un precio determinado. El comprador se protege contra caidas. El vendedor (La Rueda) recibe prima y se obliga a <strong>comprar</strong> las acciones si se ejerce.</div>
+        </div>
+        <div class="content-card">
+          <div class="card-icon icon-call">📈</div>
+          <div class="card-title">Call Option (Compra)</div>
+          <div class="card-text">Derecho a <strong>comprar</strong> 100 acciones a un precio determinado. El comprador apuesta al alza. El vendedor (La Rueda) recibe prima y se obliga a <strong>vender</strong> las acciones si se ejerce.</div>
+        </div>
+      </div>
+      <div class="highlight-box">
+        <div class="highlight-title">💡 Concepto Clave: La Prima (Premium)</div>
+        <p style="color: #94a3b8; font-size: 0.9rem; line-height: 1.6;">La prima es el precio que el comprador paga al vendedor por el derecho de la opcion. En la estrategia de La Rueda, <strong>siempre actuas como vendedor (Short)</strong>, recibiendo esta prima como ingreso inmediato en tu cuenta de ThinkorSwim. Es el motor de ingresos de toda la estrategia.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 2: LA ESTRATEGIA DE LA RUEDA -->
+  <div class="slide-content" id="slide-2">
+    <div class="slide-header">
+      <div>
+        <h2 class="slide-title">La Estrategia de "La Rueda" (The Wheel)</h2>
+        <p class="slide-subtitle">Tres fases que se repiten en ciclo infinito</p>
+      </div>
+      <div class="slide-number">02</div>
+    </div>
+    <div class="slide-body">
+      <div class="highlight-box" style="text-align: center; margin-bottom: 2rem;">
+        <p style="color: #cbd5e1; font-size: 1rem; line-height: 1.7;"><strong style="color: #38bdf8;">La Rueda</strong> es una estrategia de ingresos que combina la venta de <span style="color: #ef4444; font-weight: 600;">Cash-Secured Puts</span> con la venta de <span style="color: #0ea5e9; font-weight: 600;">Covered Calls</span> en un ciclo repetitivo. Te pagan por prometer comprar acciones, y luego te pagan por prometer venderlas.</p>
+      </div>
+      <div class="wheel-diagram">
+        <div class="wheel-step wheel-step-1">
+          <div class="step-number step-1-num">1</div>
+          <div class="step-content">
+            <div class="step-title">🎯 Vender Cash-Secured Put</div>
+            <div class="step-desc">Vendes un Put a un strike por debajo del precio actual. Recibes prima ($) y te comprometes a comprar 100 acciones si el precio cae. Necesitas el efectivo como colateral.</div>
+          </div>
+        </div>
+        <div class="arrow-down"></div>
+        <div class="wheel-step wheel-step-2">
+          <div class="step-number step-2-num">2</div>
+          <div class="step-content">
+            <div class="step-title">📥 Asignacion (Si o No?)</div>
+            <div class="step-desc"><strong>Si el precio &gt; strike:</strong> El Put expira sin valor. Te quedas con la prima y vuelves al paso 1. <br><strong>Si el precio &lt; strike:</strong> Te asignan 100 acciones. Tu costo real = Strike - Prima recibida.</div>
+          </div>
+        </div>
+        <div class="arrow-down"></div>
+        <div class="wheel-step wheel-step-3">
+          <div class="step-number step-3-num">3</div>
+          <div class="step-content">
+            <div class="step-title">📤 Vender Covered Call</div>
+            <div class="step-desc">Con las 100 acciones en tu poder, vendes un Call por encima de tu costo. Recibes mas prima ($) y te comprometes a vender las acciones si el precio sube por encima del strike.</div>
+          </div>
+        </div>
+        <div class="arrow-down"></div>
+        <div class="wheel-step wheel-step-4">
+          <div class="step-number step-4-num">4</div>
+          <div class="step-content">
+            <div class="step-title">✅ Llamada (Call Away) o Repetir</div>
+            <div class="step-desc"><strong>Si el precio &gt; strike:</strong> Te llaman las acciones. Vendes a profit + prima. Vuelves al paso 1 con capital fresco. <br><strong>Si no:</strong> Te quedas con la prima y las acciones. Vuelves al paso 3.</div>
+          </div>
+        </div>
+        <div class="cycle-arrow">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+          El ciclo se repite indefinidamente - asi es "La Rueda"!
+        </div>
+      </div>
+      <div class="content-grid" style="margin-top: 2rem;">
+        <div class="content-card">
+          <div class="card-icon icon-money">💵</div>
+          <div class="card-title">Ingreso #1: Prima del Put</div>
+          <div class="card-text">Recibes dinero inmediato por vender el Put. Si no te asignan, es ganancia pura. Si te asignan, reduce tu costo base.</div>
+        </div>
+        <div class="content-card">
+          <div class="card-icon icon-money">💵</div>
+          <div class="card-title">Ingreso #2: Prima del Call</div>
+          <div class="card-text">Recibes mas dinero por vender el Call contra tus acciones. Sigue reduciendo tu costo base mientras esperas ser llamado.</div>
+        </div>
+        <div class="content-card">
+          <div class="card-icon icon-money">📈</div>
+          <div class="card-title">Ingreso #3: Apreciacion</div>
+          <div class="card-text">Si te llaman las acciones por encima de tu costo base, ganas la diferencia de precio ademas de todas las primas.</div>
+        </div>
+        <div class="content-card">
+          <div class="card-icon icon-money">🎁</div>
+          <div class="card-title">Ingreso #4: Dividendos (Extra)</div>
+          <div class="card-text">Si la accion paga dividendos mientras la posees, es un ingreso adicional. Cuadruple ingreso posible!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3: EJEMPLO IREN EN THINKORSWIM -->
+  <div class="slide-content" id="slide-3">
+    <div class="slide-header">
+      <div>
+        <h2 class="slide-title">Ejemplo Real: IREN en ThinkorSwim</h2>
+        <p class="slide-subtitle">Datos reales de la plataforma - 21 AGO 26 (29 DTE)</p>
+      </div>
+      <div class="slide-number">03</div>
+    </div>
+    <div class="slide-body">
+
+      <div class="tos-box">
+        <div class="tos-header">
+          <div>
+            <span class="tos-ticker">IREN</span>
+            <span style="color: #64748b; font-size: 0.85rem; margin-left: 0.5rem;">IREN LTD</span>
+          </div>
+          <div style="display: flex; gap: 1rem; align-items: center;">
+            <span class="tos-price down">40.73 ▼ -0.55 (-1.33%)</span>
+            <span class="tos-iv">IV: 136.66%</span>
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; text-align: center; margin-bottom: 0.75rem;">
+          <div style="font-weight: 700; color: #0ea5e9; font-size: 1rem;">CALLS</div>
+          <div style="font-weight: 700; color: #ef4444; font-size: 1rem;">PUTS</div>
+        </div>
+        <div class="tos-row header">
+          <div class="tos-cell left">Prob. ITM</div>
+          <div class="tos-cell">Delta</div>
+          <div class="tos-cell right">Bid</div>
+          <div class="tos-strike">Strike</div>
+          <div class="tos-cell left">Bid</div>
+          <div class="tos-cell">Delta</div>
+          <div class="tos-cell right">Prob. ITM</div>
+        </div>
+        <div class="tos-row">
+          <div class="tos-cell left">58.30%</div>
+          <div class="tos-cell tos-delta call">0.7323</div>
+          <div class="tos-cell right">9.35</div>
+          <div class="tos-strike">34.5</div>
+          <div class="tos-cell left tos-premium">3.10</div>
+          <div class="tos-cell tos-delta put">-0.2644</div>
+          <div class="tos-cell right">40.56%</div>
+        </div>
+        <div class="tos-row" style="background: rgba(245,158,11,0.08);">
+          <div class="tos-cell left">57.82%</div>
+          <div class="tos-cell tos-delta call">0.7230</div>
+          <div class="tos-cell right">9.10</div>
+          <div class="tos-strike highlight">35 ⭐</div>
+          <div class="tos-cell left tos-premium">3.30</div>
+          <div class="tos-cell tos-delta put" style="color: #fbbf24; font-weight: 700;">-0.2755</div>
+          <div class="tos-cell right" style="color: #fbbf24; font-weight: 700;">41.63%</div>
+        </div>
+        <div class="tos-row">
+          <div class="tos-cell left">55.78%</div>
+          <div class="tos-cell tos-delta call">0.7094</div>
+          <div class="tos-cell right">8.75</div>
+          <div class="tos-strike">35.5</div>
+          <div class="tos-cell left">3.40</div>
+          <div class="tos-cell tos-delta put">-0.2878</div>
+          <div class="tos-cell right">43.03%</div>
+        </div>
+        <div class="tos-row">
+          <div class="tos-cell left">54.51%</div>
+          <div class="tos-cell tos-delta call">0.6976</div>
+          <div class="tos-cell right">8.45</div>
+          <div class="tos-strike">36</div>
+          <div class="tos-cell left">3.65</div>
+          <div class="tos-cell tos-delta put">-0.3001</div>
+          <div class="tos-cell right">44.39%</div>
+        </div>
+        <div class="tos-row">
+          <div class="tos-cell left">52.73%</div>
+          <div class="tos-cell tos-delta call">0.6746</div>
+          <div class="tos-cell right">7.85</div>
+          <div class="tos-strike">37</div>
+          <div class="tos-cell left">4.05</div>
+          <div class="tos-cell tos-delta put">-0.3252</div>
+          <div class="tos-cell right">47.05%</div>
+        </div>
+        <div class="tos-row">
+          <div class="tos-cell left">49.48%</div>
+          <div class="tos-cell tos-delta call">0.6493</div>
+          <div class="tos-cell right">7.35</div>
+          <div class="tos-strike">38</div>
+          <div class="tos-cell left">4.40</div>
+          <div class="tos-cell tos-delta put">-0.3508</div>
+          <div class="tos-cell right">49.62%</div>
+        </div>
+        <div class="tos-row">
+          <div class="tos-cell left">47.49%</div>
+          <div class="tos-cell tos-delta call">0.6234</div>
+          <div class="tos-cell right">6.75</div>
+          <div class="tos-strike">39</div>
+          <div class="tos-cell left">4.85</div>
+          <div class="tos-cell tos-delta put">-0.3769</div>
+          <div class="tos-cell right">52.32%</div>
+        </div>
+        <div class="tos-row">
+          <div class="tos-cell left">44.89%</div>
+          <div class="tos-cell tos-delta call">0.5974</div>
+          <div class="tos-cell right">6.30</div>
+          <div class="tos-strike">40</div>
+          <div class="tos-cell left">5.35</div>
+          <div class="tos-cell tos-delta put">-0.4033</div>
+          <div class="tos-cell right">54.97%</div>
+        </div>
+      </div>
+
+      <div class="tos-highlight-box">
+        <div class="tos-highlight-title">🎯 Por que elegimos el Strike $35?</div>
+        <div class="tos-highlight-text"><strong>Delta = -0.2755</strong> - Probabilidad de ~27.5% de que el Put termine ITM (in-the-money). Esto significa un <strong>~72.5% de probabilidad de que expire sin valor</strong> (OTM) - ideal para La Rueda. El strike $35 esta a ~$5.73 por debajo del precio actual ($40.73), dandonos un <strong>cushion del 14%</strong> antes de asignacion.</div>
+      </div>
+
+      <div class="tos-highlight-box">
+        <div class="tos-highlight-title">💰 Prima Recibida: $3.30 por accion = $330 por contrato</div>
+        <div class="tos-highlight-text">Con un colateral de <strong>$3,500</strong> (Strike $35 x 100), recibes <strong>$330 en prima</strong>. Eso es un <strong style="color: #34d399;">9.4% de retorno en 29 dias</strong> si el Put expira OTM. Anualizado: ~118%. La alta IV de 136.66% es la razon de primas tan jugosas.</div>
+      </div>
+
+      <table class="example-table">
+        <thead>
+          <tr><th>Fase</th><th>Accion en ThinkorSwim</th><th>Flujo de Caja</th><th>Resultado</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong style="color: #ef4444;">Fase 1</strong></td>
+            <td>Vender Put $35 strike, 29 DTE<br><span style="color: #64748b; font-size: 0.8rem;">Prima: $3.30 x 100 = $330 | Delta: -0.2755</span></td>
+            <td class="profit-highlight">+$330</td>
+            <td>Colateral: $3,500 bloqueado<br><span style="color: #64748b; font-size: 0.8rem;">(Buying Power Reduction)</span></td>
+          </tr>
+          <tr>
+            <td><strong style="color: #f59e0b;">Fase 2</strong></td>
+            <td>Asignacion: IREN cae a $32<br><span style="color: #64748b; font-size: 0.8rem;">Compras 100 acciones a $35</span></td>
+            <td>-$3,500</td>
+            <td>Costo base real: <strong style="color: #34d399;">$31.70/accion</strong><br>($35 - $3.30 prima)</td>
+          </tr>
+          <tr>
+            <td><strong style="color: #0ea5e9;">Fase 3</strong></td>
+            <td>Vender Call $38 strike, 30 DTE<br><span style="color: #64748b; font-size: 0.8rem;">Prima estimada: $2.80 x 100 = $280</span></td>
+            <td class="profit-highlight">+$280</td>
+            <td>Nuevo costo base: <strong style="color: #34d399;">$28.90</strong></td>
+          </tr>
+          <tr>
+            <td><strong style="color: #10b981;">Fase 4</strong></td>
+            <td>Llamada: IREN sube a $42<br><span style="color: #64748b; font-size: 0.8rem;">Vendes 100 acciones a $38</span></td>
+            <td class="profit-highlight">+$3,800</td>
+            <td>Ciclo completo! 🚀</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="highlight-box" style="border-color: rgba(16,185,129,0.3);">
+        <div class="highlight-title" style="color: #34d399;">📊 Resumen del Ciclo (~60 dias) - IREN</div>
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-top: 1rem;">
+          <div style="text-align: center;">
+            <div style="font-size: 1.3rem; font-weight: 700; color: #34d399;">$330</div>
+            <div style="font-size: 0.8rem; color: #64748b;">Prima Put<br><span style="color: #fbbf24;">(9.4% del colateral)</span></div>
+          </div>
+          <div style="text-align: center;">
+            <div style="font-size: 1.3rem; font-weight: 700; color: #34d399;">$280</div>
+            <div style="font-size: 0.8rem; color: #64748b;">Prima Call</div>
+          </div>
+          <div style="text-align: center;">
+            <div style="font-size: 1.3rem; font-weight: 700; color: #34d399;">$300</div>
+            <div style="font-size: 0.8rem; color: #64748b;">Apreciacion<br>($38 - $35) x 100</div>
+          </div>
+          <div style="text-align: center; border-left: 1px solid rgba(56,189,248,0.2); padding-left: 1rem;">
+            <div style="font-size: 1.5rem; font-weight: 800; color: #fbbf24;">$910</div>
+            <div style="font-size: 0.8rem; color: #64748b;">Total Ganancia</div>
+            <div style="font-size: 0.9rem; color: #38bdf8; font-weight: 600; margin-top: 0.25rem;">ROI: 26.0%</div>
+            <div style="font-size: 0.75rem; color: #64748b;">~158% anualizado 🔥</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="highlight-box" style="border-color: rgba(245,158,11,0.3); margin-top: 1rem;">
+        <div class="highlight-title" style="color: #fbbf24;">⚡ Por que IREN es "mas batata"?</div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 0.5rem;">
+          <div>
+            <p style="color: #94a3b8; font-size: 0.9rem; line-height: 1.7; margin: 0;"><strong style="color: #fbbf24;">Volatilidad extrema (IV 136.66%):</strong> Las primas son enormes. Un Put a $35 en IREN paga $330, mientras que en un stock blue-chip pagaria ~$50. Eso es <strong>6.6x mas</strong> de ingreso por contrato.</p>
+          </div>
+          <div>
+            <p style="color: #94a3b8; font-size: 0.9rem; line-height: 1.7; margin: 0;"><strong style="color: #fbbf24;">Capital accesible:</strong> Con solo <strong>$3,500</strong> de colateral puedes vender un Put en IREN. En MSFT necesitarias ~$40,000. Ideal para cuentas pequenas que buscan ingresos agresivos.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="content-grid" style="margin-top: 1.5rem;">
+        <div class="content-card">
+          <div class="card-icon icon-cycle">🔄</div>
+          <div class="card-title">Reinicio del Ciclo</div>
+          <div class="card-text">Ahora tienes $4,410 en efectivo ($3,500 + $910 ganancia). Vuelves al paso 1 y vendes otro Cash-Secured Put en IREN o diversificas a otro stock de tu lista de vigilancia.</div>
+        </div>
+        <div class="content-card">
+          <div class="card-icon icon-put">📉</div>
+          <div class="card-title">Y si el precio sigue cayendo?</div>
+          <div class="card-text">Con IREN a $32 y tu costo base en $31.70, tienes un <strong>cushion de $0.30</strong> antes de perder. Sigue vendiendo Calls mensualmente para seguir bajando tu costo base con primas de alta IV.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4: RIESGOS Y CONSEJOS -->
+  <div class="slide-content" id="slide-4">
+    <div class="slide-header">
+      <div>
+        <h2 class="slide-title">Riesgos, Consejos y Reglas de Oro</h2>
+        <p class="slide-subtitle">Protege tu capital y maximiza tus probabilidades</p>
+      </div>
+      <div class="slide-number">04</div>
+    </div>
+    <div class="slide-body">
+      <div class="content-grid">
+        <div class="content-card" style="border-color: rgba(239,68,68,0.2);">
+          <div class="card-icon" style="background: linear-gradient(135deg, #ef4444, #dc2626);">⚠️</div>
+          <div class="card-title" style="color: #f87171;">Riesgo #1: Caida Extrema</div>
+          <div class="card-text">Si el stock cae 30-50%, quedas "atrapado" con acciones en perdida. La estrategia asume que elegiste una empresa de calidad que eventualmente se recuperara.</div>
+        </div>
+        <div class="content-card" style="border-color: rgba(245,158,11,0.2);">
+          <div class="card-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">📉</div>
+          <div class="card-title" style="color: #fbbf24;">Riesgo #2: Oportunidad Perdida</div>
+          <div class="card-text">Si el stock sube mucho mas alla de tu Call strike, tus acciones se llaman y pierdes la apreciacion adicional. Es el "costo" de recibir la prima.</div>
+        </div>
+      </div>
+
+      <div style="background: linear-gradient(135deg, rgba(239,68,68,0.08), rgba(245,158,11,0.08)); border: 1px solid rgba(239,68,68,0.2); border-radius: 16px; padding: 1.5rem; margin: 1.5rem 0;">
+        <div style="color: #f87171; font-weight: 600; font-size: 1rem; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem;">🔥 Riesgo ESPECIFICO de IREN / Crypto Stocks</div>
+        <p style="color: #94a3b8; font-size: 0.9rem; line-height: 1.7; margin: 0;">IREN es una empresa de <strong>mineria de Bitcoin</strong>. Su precio esta altamente correlacionado con BTC. Un crash de Bitcoin puede llevar a IREN a caer <strong>50-70% en semanas</strong>. La alta IV de 136% te da primas enormes, pero tambien significa que el mercado anticipa movimientos violentos. <strong style="color: #fbbf24;">Nunca apalancar al maximo con IREN</strong> - manten al menos 60% de tu cuenta en efectivo.</p>
+      </div>
+
+      <h3 style="color: #e2e8f0; margin: 2rem 0 1rem; font-size: 1.2rem;">✅ Reglas de Oro de La Rueda - KK Investment</h3>
+
+      <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+        <div style="display: flex; align-items: flex-start; gap: 1rem; padding: 1rem; background: rgba(30,41,59,0.4); border-radius: 12px; border: 1px solid rgba(16,185,129,0.15);">
+          <div style="background: rgba(16,185,129,0.2); color: #34d399; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0;">1</div>
+          <div>
+            <div style="font-weight: 600; color: #f1f5f9;">Solo rueda acciones que quieras poseer</div>
+            <div style="color: #94a3b8; font-size: 0.9rem; margin-top: 0.25rem;">Si te asignan, debes estar feliz de tener esa empresa a largo plazo. Mega-caps, dividend aristocrats, empresas con moat amplio. Con IREN: crees en el futuro de la mineria de Bitcoin?</div>
+          </div>
+        </div>
+        <div style="display: flex; align-items: flex-start; gap: 1rem; padding: 1rem; background: rgba(30,41,59,0.4); border-radius: 12px; border: 1px solid rgba(16,185,129,0.15);">
+          <div style="background: rgba(16,185,129,0.2); color: #34d399; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0;">2</div>
+          <div>
+            <div style="font-weight: 600; color: #f1f5f9;">Manten ~50-60% de tu cuenta en efectivo</div>
+            <div style="color: #94a3b8; font-size: 0.9rem; margin-top: 0.25rem;">Nunca apalancarse al maximo. El efectivo te da margen de maniobra para asignaciones y oportunidades en caidas del mercado. <strong style="color: #fbbf24;">Con stocks volatiles como IREN, sube esto a 60-70%.</strong></div>
+          </div>
+        </div>
+        <div style="display: flex; align-items: flex-start; gap: 1rem; padding: 1rem; background: rgba(30,41,59,0.4); border-radius: 12px; border: 1px solid rgba(16,185,129,0.15);">
+          <div style="background: rgba(16,185,129,0.2); color: #34d399; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0;">3</div>
+          <div>
+            <div style="font-weight: 600; color: #f1f5f9;">Vende Puts con Delta 0.20-0.30 (Prob. OTM ~70%)</div>
+            <div style="color: #94a3b8; font-size: 0.9rem; margin-top: 0.25rem;">Esta es la zona optima: buena prima con probabilidad controlada de asignacion. A 30-45 DTE para aprovechar la aceleracion de la theta decay. En IREN, el Put $35 tiene delta -0.2755 - perfecto!</div>
+          </div>
+        </div>
+        <div style="display: flex; align-items: flex-start; gap: 1rem; padding: 1rem; background: rgba(30,41,59,0.4); border-radius: 12px; border: 1px solid rgba(16,185,129,0.15);">
+          <div style="background: rgba(16,185,129,0.2); color: #34d399; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0;">4</div>
+          <div>
+            <div style="font-weight: 600; color: #f1f5f9;">Cierra al 50% de ganancia con orden GTC en ThinkorSwim</div>
+            <div style="color: #94a3b8; font-size: 0.9rem; margin-top: 0.25rem;">Si tu Put sube de valor y ya tienes el 50% de la prima, cierralo y abre uno nuevo. Reduce el riesgo de asignacion temprana y gamma. En IREN, con primas de $330, cierra a ~$165 y reinicia.</div>
+          </div>
+        </div>
+        <div style="display: flex; align-items: flex-start; gap: 1rem; padding: 1rem; background: rgba(30,41,59,0.4); border-radius: 12px; border: 1px solid rgba(16,185,129,0.15);">
+          <div style="background: rgba(16,185,129,0.2); color: #34d399; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0;">5</div>
+          <div>
+            <div style="font-weight: 600; color: #f1f5f9;">Evita vender Puts justo antes de earnings / eventos BTC</div>
+            <div style="color: #94a3b8; font-size: 0.9rem; margin-top: 0.25rem;">Los reportes de ganancias y movimientos bruscos de Bitcoin pueden causar gaps violentos. Si tu Put vence cerca de un evento, el riesgo de asignacion con gap negativo es alto. Con IREN, tambien vigila el precio de BTC.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="highlight-box" style="margin-top: 2rem; text-align: center;">
+        <div class="highlight-title">🎯 Expectativas Realistas - KK Investment</div>
+        <p style="color: #94a3b8; font-size: 0.95rem; line-height: 1.7;">La Rueda no es una estrategia para volverse rico de la noche a la manana. Es <strong style="color: #38bdf8;">aburrida, lenta y mecanica</strong>. Pero con disciplina, puede generar <strong style="color: #34d399;">10-20% anual</strong> de manera consistente. Con stocks volatiles como IREN, el potencial sube a <strong style="color: #fbbf24;">30-50% anual</strong> - pero con mayor riesgo. La clave es la <strong style="color: #fbbf24;">consistencia, no la emocion</strong>.</p>
+      </div>
+
+      <div style="text-align: center; margin-top: 2rem; padding: 1.5rem; background: linear-gradient(135deg, rgba(14,165,233,0.1), rgba(139,92,246,0.1)); border-radius: 16px; border: 1px solid rgba(14,165,233,0.2);">
+        <div style="font-size: 1.2rem; font-weight: 700; color: #38bdf8; margin-bottom: 0.5rem;">KK Investment</div>
+        <div style="color: #94a3b8; font-size: 0.9rem;">Educacion Financiera para Traders | Presentacion: Fundamentos de Opciones y La Rueda</div>
+        <div style="color: #64748b; font-size: 0.8rem; margin-top: 0.5rem;">Julio 2026 | thinkorswim / TD Ameritrade</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end slide-container -->
+
+<script>
+function showSlide(index) {
+  document.querySelectorAll('.slide-content').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('slide-' + index).classList.add('active');
+  document.querySelectorAll('.nav-tab')[index].classList.add('active');
+}
+</script>
+
+</body>
+</html>
